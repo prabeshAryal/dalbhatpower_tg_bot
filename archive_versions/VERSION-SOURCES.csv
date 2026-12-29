@@ -1,0 +1,6 @@
+version,source_kind,included_text_files,included_bytes,note
+2026-main-worktree,current local worktree,59,185460,
+2024-merge-akhand-worktree,older clone snapshot,42,197705,
+2024-dalbhat-rebase,rebase/archive snapshot,6,14418,
+2024-online-zip,saved ZIP archive (sanitized extraction),29,101360,ZIP extracted into a sanitized source snapshot; env/session/data excluded
+2024-online-folder,extracted archive folder (distinct sanitized version),42,184394,distinct sanitized snapshot

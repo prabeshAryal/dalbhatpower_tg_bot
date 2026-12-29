@@ -1,0 +1,35 @@
+python-telegram-bot==21.3
+Telethon==1.36.0
+python-dotenv
+
+# Downloaders
+yt-dlp
+requests==2.32.3
+httpx==0.27.0
+aiohttp
+beautifulsoup4==4.12.3
+lxml
+playwright==1.48.0
+instaloader==4.11
+downloader-cli==0.3.4
+
+# Media
+mutagen==1.47.0
+ffmpeg==1.4
+ffprobe==0.5
+humanize==4.9.0
+rich==13.7.1
+
+# Nepali tooling
+nepali-calendar-utils>=2.0.1
+python-dateutil
+rapidfuzz==3.9.3
+
+# Crypto / Telethon helpers
+cryptg
+pycryptodomex
+
+# Tests
+pytest>=8.0
+pytest-asyncio>=0.23
+responses>=0.25

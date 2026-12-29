@@ -1,0 +1,13 @@
+fuzzywuzzy
+yt-dlp
+ffmpeg
+python-Levenshtein
+requests
+python-dotenv
+rich
+python-telegram-bot
+nepali_datetime
+instaloader
+datetime
+python-dateutil
+telethon

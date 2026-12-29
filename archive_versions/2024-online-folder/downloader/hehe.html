@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <title>Instagram viewer and downloader - Picuki.com</title>
+    
+        <meta name="description" content="View and download public Instagram photos and videos - Picuki.com">
+        <meta property="og:title" content="Instagram viewer and downloader - Picuki.com" /> 
+
+        <meta property="og:description" content="View and download public Instagram photos and videos - Picuki.com" /> 
+        
+        
+    
+    
+    <link rel="canonical" href="https://www.picuki.com">
+
+    <link rel="icon" href="/p.svg">
+    
+    <link rel="stylesheet" href="/app/assets/css/style.css?v=1715947912">
+<!--    <link rel="stylesheet" media="print" type="text/css" href="--><!--/app/assets/css/print.css?v=126">-->
+    <link rel="stylesheet" href="/app/assets/fonts/fontello/css/fontello.css?v=2">
+    <link rel="stylesheet" href="/app/assets/fonts/fontello/css/fontello-codes.css?v=2">
+    <link rel="stylesheet" href="/app/assets/fonts/flaticon/flaticon.css">
+    <link rel="stylesheet" href="/app/assets/fonts/flat-comments/flaticon.css">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Comfortaa" rel="stylesheet">
+
+                
+<!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-153071106-1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'UA-153071106-1');
+</script>
+            
+                </head>
+<body class="main-body">
+
+<input type="hidden" id="ajaxurl" value="/ajax/">
+<input type="hidden" id="folder" value="">
+
+
+<script>
+    let country_short = 'AZ';
+</script>
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<!--<script src="--><!--/app/assets/js/jquery-2.1.3.min.js"></script>-->
+<script src="/app/assets/js/imagesloaded.pkgd.js"></script>
+<script src="/app/assets/js/isotope.pkgd.min.js"></script>
+<script src="/app/assets/js/infinite-scroll.pkgd.js"></script>
+<script src="/app/assets/js/imagesloaded.pkgd.min.js"></script>
+<script src="/app/assets/libs/adblock.js"></script>
+<script src="/app/assets/js/main.js?v=1715599778"></script>
+
+<script src="/app/assets/libs/nude/nude.min.js?v=5"></script>
+
+    <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/owl.carousel.min.js"></script>
+    <link rel="stylesheet" type="text/css" href="/app/assets/css/owl.carousel.min.css">
+    <link rel="stylesheet" type="text/css" href="/app/assets/css/owl.theme.default.css?v=1716748555">
+    <div class="main-header">
+        <div class="burger without-bg popup-open" data-popup="sidebar-popup">
+            <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px" fill="#000000"><path d="M0 0h24v24H0z" fill="none"></path><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"></path></svg>
+        </div>
+    </div>
+    <div class="wrapper">
+        <div class="content main-content">
+            <div class="main-title"><span>p</span>icuki</div>
+            <form class="main-search-field-wrapper" id="searchform" action="/search/" method="GET">
+                <div class="main-search-field">
+                    <input autocomplete="off" id="search-input" type="text" placeholder="Enter @username or a #tag or paste URL" class="main-search-input" value="">
+                    <div class="main-search-buttons">
+                        <button type="button" class="main-search-paste-button">
+                            <svg class="paste" xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px" fill="#000000"><path d="M0 0h24v24H0z" fill="none"></path><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"></path></svg>
+                            <svg class="clear" xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px" fill="#000000"><path d="M0 0h24v24H0z" fill="none"></path><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+                        </button>
+                        <button type="submit" class="main-search-download-button hide_mob"><span class="flaticon-searching-magnifying-glass"></span></button>
+                    </div>
+
+                    <div class="main-search-failed main__search-failed">
+                        Unfortunately, the content does not exist.<br>
+                        Please enter a valid Instagram @username or #tag or URL.
+                    </div>
+                </div>
+
+                <button type="submit" class="main-search-download-button hide_pc">
+                    View
+                    <span class="flaticon-searching-magnifying-glass"></span>
+                </button>
+            </form>
+            <div class="main-notice-wrapper">
+                <h1 class="main-notice-text">
+                    Picuki is a free tool which allows users to easily<br> view or download <b>public</b> Instagram photos and videos
+                </h1>
+            </div>
+            <div class="main-notice2-wrapper">
+                <div class="main-notice2-text">
+                    Picuki is not affiliated with Instagram or Meta
+                </div>
+            </div>
+            <div class="main-ads">
+                <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9695109775615026"
+                        crossorigin="anonymous"></script>
+                <!-- horizontal -->
+                <ins class="adsbygoogle"
+                     style="display:block"
+                     data-ad-client="ca-pub-9695109775615026"
+                     data-ad-slot="6585460468"
+                     data-ad-format="auto"
+                     data-full-width-responsive="true"></ins>
+                <script>
+                    (adsbygoogle = window.adsbygoogle || []).push({});
+                </script>
+            </div>
+        </div>
+    </div>
+
+    <script type="text/javascript">
+        window.onpageshow = function(event) {
+            if (event.persisted) {
+                $('.first-section-search-button').find('.spinner').attr('class', 'flaticon-searching-magnifying-glass');
+            }
+        };
+
+        if ($(window).width() <= 900) {
+            $('.owl-carousel-tags').trigger('destroy.owl.carousel');
+        } else {
+            $('.owl-carousel-tags').owlCarousel({
+                margin:20,
+                nav: true,
+                startPosition: 0,
+                navText: ['<span class="flaticon-keyboard-left-arrow-button"></span>', '<span class="flaticon-keyboard-right-arrow-button"></span>'],
+                dots: false,
+                autoWidth: true,
+            });
+        }
+        setTimeout(() => {
+            if ($('.only_desktop_ad iframe').contents().find("body").html() == '') {
+                $('.only_desktop_ad').hide();
+            }
+            if ($('.only_mobile_ad iframe').contents().find("body").html() == '') {
+                $('.only_mobile_ad').hide();
+            }
+        }, 3000);
+        // $('.only_desktop_ad iframe').on('load', () => {
+        //     if ($(this).contents().find("body").html() == '') {
+        //         $(this).closest('div').hide();
+        //     }
+        // })
+        $(window).resize(function(e) {
+            if ($(window).width() <= 900) {
+                $('.owl-carousel-tags').trigger('destroy.owl.carousel');
+            } else {
+                $('.owl-carousel-tags').owlCarousel({
+                    margin:20,
+                    nav: true,
+                    startPosition: 0,
+                    navText: ['<span class="flaticon-keyboard-left-arrow-button"></span>', '<span class="flaticon-keyboard-right-arrow-button"></span>'],
+                    dots: false,
+                    autoWidth: true,
+                });
+            }
+        });
+
+        let width = window.innerWidth
+            || document.documentElement.clientWidth
+            || document.body.clientWidth;
+        if (width <= 900) {
+            $('.main-slider').owlCarousel({
+                margin: 0,
+                nav: false,
+                startPosition: 0,
+                navText: ['<span class="flaticon-keyboard-left-arrow-button"></span>', '<span class="flaticon-keyboard-right-arrow-button"></span>'],
+                dots: true,
+                items: 1,
+            });
+        }
+        $(window).resize(function(e) {
+            width = window.innerWidth
+                || document.documentElement.clientWidth
+                || document.body.clientWidth;
+            if (width > 900) {
+                $('.main-slider').trigger('destroy.owl.carousel');
+            } else {
+                $('.main-slider').owlCarousel({
+                    margin: 0,
+                    nav: false,
+                    startPosition: 0,
+                    navText: ['<span class="flaticon-keyboard-left-arrow-button"></span>', '<span class="flaticon-keyboard-right-arrow-button"></span>'],
+                    dots: true,
+                    items: 1,
+                });
+            }
+        });
+
+    </script>
+    <script>
+        var next = '';
+        var query = '';
+        var more = -1;
+        var folder = $('#folder').val();
+    </script>
+
+<script>var isAdBlockActive=true;</script>
+<script src="/app/assets/js/prebid-ads.js?v=7"></script>
+<script>
+    $(function () {
+        // if (isAdBlockActive) {
+        //     $(".adv").remove();
+        // }
+    });
+</script>
+<div class="lightbox-p">
+    <div class="lightbox-bg"></div>
+    <div class="lightbox">
+        <div class="lightbox-close" style="display: none;"><span class="flaticon-close-button"></span></div>
+        <div class="download_button" data-url="" data-downloadname="" style="display: none;"><span class="flaticon-download-button"></span></div>
+        <div id="lightbox" class="lightbox-media-place"></div>
+    </div>
+</div>
+
+
+
+<div class="bg"></div>
+<div class="news_popup_wrapper" id="dropdown-popup">
+    <div class="news_popup_header">
+        <div class="news_popup_title">
+            <div><span>p</span>icuki</div>
+        </div>
+        <div class="news_popup_close">
+            <svg version="1.1" id="Capa_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="357px" height="357px" viewBox="0 0 357 357" style="enable-background:new 0 0 357 357;" xml:space="preserve"><g><g id="close"><polygon points="357,35.7 321.3,0 178.5,142.8 35.7,0 0,35.7 142.8,178.5 0,321.3 35.7,357 178.5,214.2 321.3,357 357,321.3 		214.2,178.5 		"></polygon></g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g></svg>
+        </div>
+    </div>
+    <div class="news_popup_body">
+        <div class="dropdown">
+            <div>
+                <div class="dropdown_menu">
+                    <div class="a_li">
+                        <a href="https://www.picuki.com/page/about">
+                            <svg version="1.1" id="Capa_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="561px" height="561px" viewBox="0 0 561 561" style="enable-background:new 0 0 561 561;" xml:space="preserve"> <g> <g id="content-copy"> <path d="M395.25,0h-306c-28.05,0-51,22.95-51,51v357h51V51h306V0z M471.75,102h-280.5c-28.05,0-51,22.95-51,51v357 c0,28.05,22.95,51,51,51h280.5c28.05,0,51-22.95,51-51V153C522.75,124.95,499.8,102,471.75,102z M471.75,510h-280.5V153h280.5V510 z"></path> </g> </g> <g> </g> <g> </g> <g> </g> <g> </g> <g> </g> <g> </g> <g> </g> <g> </g> <g> </g> <g> </g> <g> </g> <g> </g> <g> </g> <g> </g> <g> </g> </svg>
+                            About Us</a>
+                    </div>
+                    <div class="a_li">
+                        <a href="https://www.picuki.com/page/contact_us">
+                            <svg version="1.1" id="Capa_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 426.667 426.667" style="enable-background:new 0 0 426.667 426.667;" xml:space="preserve"><g><g><path d="M384,42.667H42.667c-23.573,0-42.453,19.093-42.453,42.667L0,341.333C0,364.907,19.093,384,42.667,384H384		c23.573,0,42.667-19.093,42.667-42.667v-256C426.667,61.76,407.573,42.667,384,42.667z M384,341.333H42.667V128l170.667,106.667		L384,128V341.333z M213.333,192L42.667,85.333H384L213.333,192z"></path></g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g></svg>
+                            Contact Us
+                        </a>
+                    </div>
+                    <div class="a_li">
+                        <a href="https://www.picuki.com/page/remove">
+                            <svg version="1.1" id="Capa_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 426.667 426.667" style="enable-background:new 0 0 426.667 426.667;" xml:space="preserve"><g><g><g><rect x="106.667" y="192" width="213.333" height="42.667"></rect><path d="M213.333,0C95.467,0,0,95.467,0,213.333s95.467,213.333,213.333,213.333S426.667,331.2,426.667,213.333			S331.2,0,213.333,0z M213.333,384c-94.08,0-170.667-76.587-170.667-170.667S119.253,42.667,213.333,42.667			S384,119.253,384,213.333S307.413,384,213.333,384z"></path></g></g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g></svg>
+                            Remove Content
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="dropdown_footer">
+                Picuki.com 2024            </div>
+        </div>
+    </div>
+</div>
+<div class="popup-wrapper" id="get-mail-popup">
+    <div class="popup">
+        <div class="popup__header">
+            Get e-mail
+            <svg version="1.1" id="Capa_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" width="357px" height="357px" viewBox="0 0 357 357" style="enable-background:new 0 0 357 357;" xml:space="preserve"><g><g id="close"><polygon points="357,35.7 321.3,0 178.5,142.8 35.7,0 0,35.7 142.8,178.5 0,321.3 35.7,357 178.5,214.2 321.3,357 357,321.3 		214.2,178.5 		"></polygon></g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g><g></g></svg>
+        </div>
+        <div class="popup__body">
+            <form class="get-email-form">
+                <div data-callback="getEmail" class="g-recaptcha" data-sitekey="6LdcFkUaAAAAAHxmRBOJruwwR6lt9AfAQOWSgZMk"></div>
+                <input type="hidden" value="get-email" name="get-email">
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function getEmail() {
+        let data = $('.get-email-form').serialize();
+        $.post(folder + "/app/controllers/ajax.php", data, (data) => {
+            $('.get-email-form').html(data);
+        });
+    }
+    window.passbackCallback = function(divid) {
+        document.getElementById(divid).parentElement.remove();
+    }
+</script>
+
+
+
+<script>(function(){if (!document.body) return;var js = "window['__CF$cv$params']={r:'889fde23d90b360c',t:'MTcxNjc0ODU1NS42MjAwMDA='};_cpo=document.createElement('script');_cpo.nonce='',_cpo.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js',document.getElementsByTagName('head')[0].appendChild(_cpo);";var _0xh = document.createElement('iframe');_0xh.height = 1;_0xh.width = 1;_0xh.style.position = 'absolute';_0xh.style.top = 0;_0xh.style.left = 0;_0xh.style.border = 'none';_0xh.style.visibility = 'hidden';document.body.appendChild(_0xh);function handler() {var _0xi = _0xh.contentDocument || _0xh.contentWindow.document;if (_0xi) {var _0xj = _0xi.createElement('script');_0xj.innerHTML = js;_0xi.getElementsByTagName('head')[0].appendChild(_0xj);}}if (document.readyState !== 'loading') {handler();} else if (window.addEventListener) {document.addEventListener('DOMContentLoaded', handler);} else {var prev = document.onreadystatechange || function () {};document.onreadystatechange = function (e) {prev(e);if (document.readyState !== 'loading') {document.onreadystatechange = prev;handler();}};}})();</script></body>
+</html>
