@@ -15,7 +15,6 @@ from telegram.ext import ContextTypes
 
 from bot.handlers.media_send import send_files
 from bot.services.downloaders.cobalt import cobalt
-from bot.services.downloaders.facebook import Facebook
 from bot.services.downloaders.generic import FileDownloader
 from bot.services.downloaders.instagram import ig_dlp
 from bot.services.downloaders.insta_story_rapid import rapid_ig
@@ -142,7 +141,8 @@ async def multi_social_dl(update: Update, context: ContextTypes.DEFAULT_TYPE) ->
             if platform == "reddit":
                 check, caption, files = Reddit(url).main()
             elif platform == "facebook":
-                check, caption, files = Facebook.downloader(url)
+                # Facebook is now routed through Cobalt — SnapSave was too fragile.
+                check, caption, files = cobalt(url, audio=False).download()
             elif platform == "twitter":
                 check, caption, files = Twitter().get_tweet(url)
             elif platform == "tiktok":

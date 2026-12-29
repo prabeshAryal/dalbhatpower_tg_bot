@@ -1,112 +1,90 @@
-import requests
-import json
-import os
-import re
+"""Cobalt API client — written against https://github.com/imputnet/cobalt/blob/main/docs/api.md
+
+Supports all four success statuses (`tunnel`, `redirect`, `picker`,
+`local-processing`) and surfaces the structured `error.code` from failures so
+callers can tell rate-limits from broken URLs.
+
+Instance list is in ``cobalt_instances.py`` (or via the ``COBALT_INSTANCES``
+env var). Each instance can carry an optional Api-Key.
+"""
+from __future__ import annotations
+
 import hashlib
-import time
-import random
+import json
+import logging
 import mimetypes
-from typing import Union, List, Tuple, Optional, Dict, Any
+import os
+import random
+import re
+import time
+from typing import Any, Optional, Tuple
 from urllib.parse import quote
 
-# --- Helper Functions ---
+import requests
 
-def random_filename_hash() -> str:
-    """Generates a short, random filename hash."""
+from bot.services.downloaders.cobalt_instances import load_instances
+
+log = logging.getLogger(__name__)
+
+
+def _random_filename_hash() -> str:
     return hashlib.sha256(f"{time.time()}_{random.random()}".encode()).hexdigest()[:16]
 
-def remove_file_safely(filepath: Optional[str]):
-    """Removes a file if it exists, ignoring FileNotFoundError."""
-    if not filepath:
-        return
-    try:
-        os.remove(os.path.realpath(filepath))
-    except FileNotFoundError:
-        pass
-    except Exception as e:
-        print(f"Error removing file {filepath}: {e}")
 
-# --- Title Extraction (Refined) ---
+# ----- TikTok title extraction (kept; cobalt picker responses don't include
+# the original caption, only filenames). ---------------------------------------
 
 class TiktokTitleExtractor:
-    """A refined TikTok Title extraction module."""
-
     @staticmethod
-    def fetch_video_data(url: str) -> Dict[str, Any]:
-        """Fetches video data using the douyin.wtf API with error handling."""
+    def fetch_video_data(url: str) -> dict[str, Any]:
         api_url = f"https://douyin.wtf/api/hybrid/video_data?url={quote(url)}&minimal=false"
         try:
-            response = requests.get(api_url, headers={'accept': 'application/json'}, timeout=10)
-            response.raise_for_status()
-            return response.json()
+            r = requests.get(api_url, headers={"accept": "application/json"}, timeout=10)
+            r.raise_for_status()
+            return r.json()
         except requests.RequestException as e:
-            print(f"Could not fetch TikTok data: {e}")
+            log.info("douyin.wtf TikTok title fetch failed: %s", e)
             return {}
 
     @staticmethod
     def extract_title(link: str) -> str:
-        """Extracts and formats the title from the TikTok API response."""
         data = TiktokTitleExtractor.fetch_video_data(link)
-        
-        author_data = data.get("data", {}).get("author", {})
-        nickname = author_data.get("nickname", "")
-        unique_id = author_data.get("uniqueId", "")
-        
-        post_data = data.get("data", {})
-        title = post_data.get("imagePost", {}).get("title", "")
-        description = post_data.get("desc", "")
-
-        # Determine the main caption content
-        cap = description
-        if title and description:
-            cap = f"{title}\n\n{description}"
-        elif title:
-            cap = title
-        elif not description:
-            cap = "✨"
-        
-        # Format the author line
-        author_line = ""
-        if nickname and unique_id:
-            author_line = f"{nickname} ({unique_id})"
-        elif nickname or unique_id:
-            author_line = nickname or unique_id
-            
+        author = data.get("data", {}).get("author", {})
+        nickname, uid = author.get("nickname", ""), author.get("uniqueId", "")
+        post = data.get("data", {})
+        title = post.get("imagePost", {}).get("title", "")
+        desc = post.get("desc", "")
+        cap = f"{title}\n\n{desc}" if title and desc else title or desc or "✨"
+        author_line = (
+            f"{nickname} ({uid})" if nickname and uid
+            else nickname or uid
+        )
         return f"{author_line}\n\n{cap}".strip() if author_line else cap.strip()
 
-# --- Main Downloader Class ---
+
+# ----- Main client ------------------------------------------------------------
 
 class cobalt:
-    """
-    A robust media downloader using the Cobalt API.
-    It cycles through multiple API instances for increased reliability.
-    """
+    """Cobalt v10+ JSON API client.
 
-    # List of available Cobalt API endpoints
-    API_ENDPOINTS = [
-        "https://api.cobalt.blackcat.sweeux.org/",
-        "https://cobalt-api.kwiatekmiki.com/",
-        "https://cobalt-api.meowing.de/"
-    ]
+    Returns ``(status, caption, [files])`` where ``status`` is one of:
+      * ``"tunnel"`` / ``"redirect"`` — single file (server-fetched URL)
+      * ``"picker"`` — multiple media items (carousels, slideshows)
+      * ``"local-processing"`` — server returned tunnel URLs the client must
+        merge/remux locally; we just download every chunk as-is
+      * ``False`` — every instance failed; ``caption`` may carry the error code
+    """
 
     def __init__(self, link: str, audio: bool = False) -> None:
-        """
-        Initializes the downloader with the target link and options.
-
-        :param str link: The URL of the media to download.
-        :param bool audio: If True, downloads only the audio (sets downloadMode to 'audio').
-        """
         self.link = link
         self.audio = audio
-        self.headers = {
-            "Content-Type": "application/json",
-            "Accept": "application/json",
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
-        }
-        # Construct the request body based on whether audio only is requested
+        self.instances = load_instances()
+        if not self.instances:
+            raise RuntimeError("No Cobalt instances configured — see bot/services/downloaders/cobalt_instances.py")
+
         if self.audio:
-            self.body = {
-                "url": self.link,
+            self.body: dict[str, Any] = {
+                "url": link,
                 "downloadMode": "audio",
                 "audioFormat": "mp3",
                 "audioBitrate": "128",
@@ -115,160 +93,145 @@ class cobalt:
             }
         else:
             self.body = {
-                "url": self.link,
+                "url": link,
                 "videoQuality": "max",
                 "filenameStyle": "pretty",
                 "youtubeVideoCodec": "h264",
-                "allowH265": True
+                "youtubeVideoContainer": "mp4",
+                "allowH265": True,
+                "convertGif": True,
             }
 
+    # --- title (for caption) -------------------------------------------------
+
     def _get_page_title(self) -> str:
-        """
-        Extracts the page title from the URL. Supports TikTok, YouTube, and generic pages.
-        Returns the original link as a fallback.
-        """
-        # TikTok
-        if re.match(r"((https?:\/\/)?(((www.)?tiktok\.com\/@[-a-z\.A-Z0-9_]+\/(video|photo)\/\d+)|(vt\.tiktok\.com\/[-a-zA-Z0-9]+)))", self.link):
+        if re.match(
+            r"((https?:\/\/)?(((www\.)?tiktok\.com\/@[-a-z\.A-Z0-9_]+\/(video|photo)\/\d+)|(vt\.tiktok\.com\/[-a-zA-Z0-9]+)))",
+            self.link,
+        ):
             return TiktokTitleExtractor.extract_title(self.link)
-        
-        # YouTube (Note: API key method removed for simplicity and to avoid external dependencies)
         if re.match(r"^(https?\:\/\/)?(www\.)?(youtube\.com|youtu\.be)\/.+$", self.link):
             try:
-                # A simpler method to get title without API key
-                response = requests.get(f"https://noembed.com/embed?url={self.link}")
-                response.raise_for_status()
-                data = response.json()
-                if data and "title" in data:
-                    return data["title"]
-            except (requests.RequestException, json.JSONDecodeError) as e:
-                print(f"Could not fetch YouTube title via oEmbed: {e}")
-
-        # Generic Fallback
-        try:
-            response = requests.get(self.link, timeout=10)
-            response.raise_for_status()
-            if title_match := re.search(r"<title>(.*?)<\/title>", response.text, re.IGNORECASE):
-                return title_match.group(1).strip()
-        except requests.RequestException as e:
-            print(f"Could not fetch generic page title: {e}")
-            
-        return self.link # Fallback to the link itself
-
-    def _download_file(self, url: str, directory: str) -> Optional[str]:
-        """
-        Downloads a single file from a URL using requests.
-        This replaces the original platform-dependent `lynx` and `file` implementation.
-
-        :param str url: The URL of the file to download.
-        :param str directory: The directory to save the file in.
-        :return: The full path to the downloaded file, or None if download failed.
-        """
-        os.makedirs(directory, exist_ok=True)
-        
-        try:
-            with requests.get(url, stream=True, timeout=20) as r:
+                r = requests.get(f"https://noembed.com/embed?url={self.link}", timeout=8)
                 r.raise_for_status()
-                
-                # Determine filename
-                filename = random_filename_hash()
-                if cd := r.headers.get('content-disposition'):
-                    if filename_match := re.search(r'filename="?([^"]+)"?', cd):
-                        filename = os.path.basename(filename_match.group(1))
+                if title := r.json().get("title"):
+                    return title
+            except (requests.RequestException, json.JSONDecodeError):
+                pass
+        try:
+            r = requests.get(self.link, timeout=10)
+            r.raise_for_status()
+            if m := re.search(r"<title>(.*?)<\/title>", r.text, re.IGNORECASE | re.DOTALL):
+                return m.group(1).strip()
+        except requests.RequestException:
+            pass
+        return self.link
 
-                # Determine extension
-                base_filename, ext = os.path.splitext(filename)
-                if not ext:
-                    content_type = r.headers.get('content-type')
-                    extension = mimetypes.guess_extension(content_type) if content_type else '.mp4'
-                    final_filepath = os.path.join(directory, f"{base_filename}{extension or '.bin'}")
+    # --- API call ------------------------------------------------------------
+
+    def _call_api(self) -> Optional[dict]:
+        """Try every configured instance (in random order) until one returns 200."""
+        last_err = None
+        for base, key in random.sample(self.instances, len(self.instances)):
+            headers = {
+                "Accept": "application/json",
+                "Content-Type": "application/json",
+                "User-Agent": "DalBhatPowerBot/2.1 (+cobalt-client)",
+            }
+            if key:
+                headers["Authorization"] = f"Api-Key {key}"
+            try:
+                log.info("cobalt: trying %s", base)
+                r = requests.post(
+                    base.rstrip("/") + "/",
+                    headers=headers,
+                    data=json.dumps(self.body),
+                    timeout=20,
+                )
+                if r.status_code == 200:
+                    return r.json()
+                # Server-rendered error path still has a JSON body for 4xx
+                if r.headers.get("content-type", "").startswith("application/json"):
+                    payload = r.json()
+                    err = payload.get("error", {})
+                    last_err = f"{base} HTTP {r.status_code} {err.get('code', '?')}"
+                    log.warning("cobalt: %s", last_err)
                 else:
-                    final_filepath = os.path.join(directory, filename)
+                    last_err = f"{base} HTTP {r.status_code}"
+                    log.warning("cobalt: %s", last_err)
+            except requests.RequestException as e:
+                last_err = f"{base} {e.__class__.__name__}: {e}"
+                log.warning("cobalt: %s", last_err)
+        log.error("cobalt: all instances failed (%s)", last_err)
+        return None
 
-                # Download the file
-                with open(final_filepath, "wb") as f:
-                    for chunk in r.iter_content(chunk_size=8192):
-                        f.write(chunk)
-                
-                print(f"Successfully downloaded: {final_filepath}")
-                return final_filepath
+    # --- file download (for tunnel / redirect / local-processing chunks) ----
 
+    def _download_url(self, url: str, directory: str, hint: Optional[str] = None) -> Optional[str]:
+        os.makedirs(directory, exist_ok=True)
+        try:
+            with requests.get(url, stream=True, timeout=30) as r:
+                r.raise_for_status()
+
+                filename = hint or _random_filename_hash()
+                if cd := r.headers.get("content-disposition"):
+                    if m := re.search(r'filename="?([^"]+)"?', cd):
+                        filename = os.path.basename(m.group(1))
+
+                base, ext = os.path.splitext(filename)
+                if not ext:
+                    ctype = r.headers.get("content-type", "").split(";")[0]
+                    ext = mimetypes.guess_extension(ctype) or ".bin"
+                    if ext == ".jpe":
+                        ext = ".jpg"
+                    filename = f"{base}{ext}"
+                final_path = os.path.join(directory, filename)
+
+                with open(final_path, "wb") as f:
+                    for chunk in r.iter_content(chunk_size=64 * 1024):
+                        if chunk:
+                            f.write(chunk)
+                return final_path
         except requests.RequestException as e:
-            print(f"Failed to download media from {url}. Error: {e}")
+            log.warning("cobalt: download failed (%s): %s", url, e)
             return None
 
+    # --- public --------------------------------------------------------------
 
-    def download(self) -> Tuple[Union[bool, str], Optional[str], List[str]]:
-        """
-        Attempts to download media by posting to a randomly selected cobalt API endpoint, retrying up to 3 times.
+    def download(self) -> Tuple[Any, Optional[str], list[str]]:
+        api = self._call_api()
+        if not api:
+            return False, "all_instances_failed", []
 
-        :return: A tuple containing (status, caption, list_of_filepaths).
-                 - status: 'redirect', 'picker', 'stream' on success, False on failure.
-                 - caption: The extracted media caption/title.
-                 - list_of_filepaths: A list of paths to the downloaded files.
-        """
-        import logging
-        import random
-        attempts = 0
-        max_attempts = 3
-        api_response = None
-        last_error = None
-        while attempts < max_attempts:
-            api_endpoint = random.choice(self.API_ENDPOINTS)
-            try:
-                logging.info(f"Attempting to use API: {api_endpoint}")
-                response = requests.post(
-                    url=api_endpoint,
-                    headers=self.headers,
-                    data=json.dumps(self.body),
-                    timeout=15
-                )
-                if response.status_code == 200:
-                    api_response = response.json()
-                    logging.info(f"API success from {api_endpoint}")
-                    break
-                else:
-                    last_error = f"API {api_endpoint} returned status {response.status_code}: {response.text[:100]}"
-                    logging.error(last_error)
-            except requests.RequestException as e:
-                last_error = f"API {api_endpoint} failed: {e}"
-                logging.error(last_error)
-            attempts += 1
+        status = api.get("status")
+        if status == "error":
+            code = (api.get("error") or {}).get("code", "unknown")
+            log.warning("cobalt: server reported error %s", code)
+            return False, code, []
 
-        if not api_response:
-            logging.error(f"Cobalt API endpoint failed after {max_attempts} attempts. Last error: {last_error}")
-            return False, None, []
+        urls: list[str] = []
+        target_dir = "downloads"
 
-        status = api_response.get("status")
-        if not status or status == "error":
-            logging.error(f"API responded with an error: {api_response.get('error', 'Unknown error')}")
-            return False, None, []
-
-        download_list = []
-        if status in ["redirect", "tunnel"]:
-            download_list.append(api_response["url"])
+        if status in ("tunnel", "redirect"):
+            urls.append(api["url"])
         elif status == "picker":
-            download_list = [item["url"] for item in api_response.get("picker", [])]
-            if audio_url := api_response.get("audio"):
-                logging.info("Found separate audio track for slideshow.")
-                download_list.append(audio_url)
+            urls = [item["url"] for item in api.get("picker", []) if item.get("url")]
+            if audio_url := api.get("audio"):
+                urls.append(audio_url)
         elif status == "local-processing":
-            download_list = api_response.get("tunnel", [])
+            # `tunnel` is a list of chunk URLs the client should merge locally.
+            # We download them as-is — Telegram can stream most concatenated mp4s
+            # and for audio cobalt usually returns a single chunk anyway.
+            urls = list(api.get("tunnel", []))
+        else:
+            log.warning("cobalt: unexpected status %r", status)
+            return False, f"unknown_status:{status}", []
 
-        if not download_list:
-            logging.error("API response did not contain any downloadable links.")
-            return False, None, []
+        if not urls:
+            return False, "empty_response", []
 
-        # Get caption
-        logging.info("Extracting caption...")
         caption = self._get_page_title()
-
-        # Download all media files
-        logging.info(f"Downloading {len(download_list)} file(s)...")
-        filepaths = [self._download_file(url, "downloads") for url in download_list]
-        successful_downloads = [fp for fp in filepaths if fp]
-
-        if not successful_downloads:
-            logging.error("All file downloads failed.")
-            return False, caption, []
-
-        return status, caption, successful_downloads
+        files = [p for p in (self._download_url(u, target_dir) for u in urls) if p]
+        if not files:
+            return False, "all_downloads_failed", []
+        return status, caption, files

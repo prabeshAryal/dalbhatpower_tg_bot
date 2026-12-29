@@ -15,7 +15,6 @@ import pytest
     "bot.services.downloaders.instagram",
     "bot.services.downloaders.insta_story_rapid",
     "bot.services.downloaders.tiktok",
-    "bot.services.downloaders.facebook",
     "bot.services.downloaders.twitter",
     "bot.services.downloaders.reddit",
     "bot.services.downloaders.terabox",
